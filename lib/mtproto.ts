@@ -299,3 +299,23 @@ export async function deleteChannel(
     ownerUid
   );
 }
+export async function deleteMessageFromChannel(
+  ownerUid: string,
+  channelId: string,
+  accessHash: string,
+  messageId: number
+) {
+  const client = await getClient(ownerUid);
+
+  const channel = new Api.InputPeerChannel({
+    channelId: BigInt(channelId),
+    accessHash: BigInt(accessHash),
+  });
+
+  await client.invoke(
+    new Api.channels.DeleteMessages({
+      channel,
+      id: [messageId],
+    })
+  );
+}

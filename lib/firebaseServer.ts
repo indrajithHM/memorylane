@@ -49,7 +49,18 @@ export async function saveUserProfile(
 }
 
 /* ---------------- Groups ---------------- */
+export async function getGroup(groupId: string) {
+  const snap = await adminDb.ref(`groups/${groupId}`).get();
 
+  if (!snap.exists()) {
+    throw new Error("Group not found");
+  }
+
+  return {
+    id: groupId,
+    ...snap.val(),
+  };
+}
 export async function createGroup(
   groupId: string,
   group: Omit<Group, "id">

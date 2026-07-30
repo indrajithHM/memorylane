@@ -266,7 +266,10 @@ useEffect(() => {
   const deleteFile = useCallback(async (f: TeleFile) => {
     setFiles(prev => { const u = prev.filter(x => x.id !== f.id); saveFiles(u); return u; });
     showToast("Removed");
-    try { await fetch("/api/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messageId: f.messageId }) }); } catch { /* best effort */ }
+    try { await fetch("/api/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+    groupId: groups.find(g => g.isDefault)?.id,
+    messageId: f.messageId,
+}) }); } catch { /* best effort */ }
   }, [showToast]);
 
   const navTo = (v: View) => { setView(v); setSidebarOpen(false); };
