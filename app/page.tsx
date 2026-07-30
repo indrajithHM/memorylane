@@ -117,38 +117,48 @@ useEffect(() => {
 
 
   async function ensureDefaultGroup() {
-    if (creatingDefaultRef.current) return;
+  if (creatingDefaultRef.current) return;
 
-creatingDefaultRef.current = true;
-  const existingGroups = getMyGroups();
-
-  const savedDefaultId = getDefaultGroupId();
-
-  const existingDefault = existingGroups.find(
-    g =>
-      g.id === savedDefaultId ||
-      g.isDefault === true
-  );
-
-  if (existingDefault) {
-    setGroups([
-      existingDefault,
-      ...existingGroups.filter(
-        g => g.id !== existingDefault.id
-      ),
-    ]);
-
-    creatingDefaultRef.current = false;
-    return;
-  }
+  creatingDefaultRef.current = true;
 
   try {
+    // --------------------------------------------
+    // 1. Check if default group already exists
+    // --------------------------------------------
+    const defaultRes = await apiFetch("/api/groups/default");
+
+    if (defaultRes.ok) {
+      const { group } = await defaultRes.json();
+
+      // Update local cache
+      saveMyGroup(group);
+      setDefaultGroupId(group.id);
+
+      const existingGroups = getMyGroups();
+
+      setGroups([
+        group,
+        ...existingGroups.filter(g => g.id !== group.id),
+      ]);
+
+      return;
+    }
+
+    // If it's not a 404, something went wrong
+    if (defaultRes.status !== 404) {
+      const err = await defaultRes.json();
+      throw new Error(err.error || "Failed to fetch default group");
+    }
+
+    // --------------------------------------------
+    // 2. Default group doesn't exist -> Create it
+    // --------------------------------------------
     const createdBy =
       user?.displayName ||
       user?.email?.split("@")[0] ||
       "User";
 
-    const res = await apiFetch("/api/groups/create", {
+    const createRes = await apiFetch("/api/groups/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -163,11 +173,11 @@ creatingDefaultRef.current = true;
       }),
     });
 
-    const data = await res.json();
+    const data = await createRes.json();
 
-    if (!res.ok || data.error) {
+    if (!createRes.ok || data.error) {
       throw new Error(
-        data.error || "Failed to create group"
+        data.error || "Failed to create MemoryLane group"
       );
     }
 
@@ -179,16 +189,16 @@ creatingDefaultRef.current = true;
       isDefault: true,
     };
 
+    // Update local cache
     saveMyGroup(group);
-
     setDefaultGroupId(group.id);
 
-    const updatedGroups = [
+    const existingGroups = getMyGroups();
+
+    setGroups([
       group,
       ...existingGroups,
-    ];
-
-    setGroups(updatedGroups);
+    ]);
   } catch (err) {
     console.error(err);
 
@@ -196,10 +206,9 @@ creatingDefaultRef.current = true;
       "Failed to create MemoryLane group",
       "error"
     );
+  } finally {
+    creatingDefaultRef.current = false;
   }
-  finally {
-  creatingDefaultRef.current = false;
-}
 }
 
   const uploadFiles = useCallback(async (fileList: FileList) => {
