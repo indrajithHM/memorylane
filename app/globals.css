@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+:root {
+  --bg: #0a0d14;
+  --bg2: #111520;
+  --bg3: #161c2e;
+  --bg4: #1e2640;
+  --border: rgba(99,120,255,0.1);
+  --border2: rgba(99,120,255,0.2);
+  --accent: #6378ff;
+  --accent2: #4f63e8;
+  --accent-glow: rgba(99,120,255,0.12);
+  --green: #2dd98a;
+  --red: #ff5c6c;
+  --amber: #ffb84d;
+  --text: #e8edf8;
+  --text2: #7d8aaa;
+  --text3: #3d4a6a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+.font-display { font-family: 'Syne', sans-serif; }
+.font-mono { font-family: 'DM Mono', monospace; }
